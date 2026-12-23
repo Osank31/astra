@@ -1,0 +1,27 @@
+# AI and Agent Orchestration
+langgraph
+langchain
+langchain-core
+langchain-openai
+
+# HTTP Communication
+httpx
+tenacity
+
+# HTML Parsing
+beautifulsoup4
+lxml
+
+# Data Validation and Configuration
+pydantic
+pydantic-settings
+python-dotenv
+
+# CLI and Terminal Output
+typer
+rich
+
+# Testing
+pytest
+pytest-asyncio
+respx
