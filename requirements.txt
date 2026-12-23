@@ -2,7 +2,7 @@
 langgraph
 langchain
 langchain-core
-langchain-openai
+langchain-groq
 
 # HTTP Communication
 httpx

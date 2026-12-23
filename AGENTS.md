@@ -17,7 +17,7 @@ The user controls the project's direction, architecture, implementation sequence
 
 ## 2. Mandatory Activity Logging
 
-The repository contains a directory named `TEMPORARY/`.
+The repository contains a directory named `TEMPRORARY/`.
 
 The agent must maintain a log file throughout the development process. Agent can create other log files if it feels is necessary
 
