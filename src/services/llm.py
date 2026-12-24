@@ -1,9 +1,13 @@
+import logging
+
 from langchain_core.runnables import Runnable
 from langchain_groq import ChatGroq
 from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from src.schemas.result import AIAnalysis
+
+logger = logging.getLogger(__name__)
 
 
 class LLMSettings(BaseSettings):
@@ -24,14 +28,23 @@ class LLMSettings(BaseSettings):
 
 def create_llm() -> ChatGroq:
     settings = LLMSettings()
-    return ChatGroq(
+    logger.info(
+        "Loaded Groq settings (timeout=%s, retries=%d)",
+        settings.timeout,
+        settings.max_retries,
+    )
+    model = ChatGroq(
         api_key=settings.groq_api_key,
         model=settings.model_name,
         temperature=settings.temperature,
         max_retries=settings.max_retries,
         timeout=settings.timeout,
     )
+    logger.info("Initialized ChatGroq")
+    return model
 
 
 def create_analysis_llm() -> Runnable:
-    return create_llm().with_structured_output(AIAnalysis)
+    model = create_llm().with_structured_output(AIAnalysis)
+    logger.info("Configured structured AIAnalysis output")
+    return model

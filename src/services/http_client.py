@@ -1,6 +1,9 @@
+import logging
 from math import isfinite
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 
 class HTTPClient:
@@ -26,6 +29,8 @@ class HTTPClient:
             transport=transport,
         )
 
+        logger.info("Initialized HTTP client (timeout=%s)", timeout)
+
     def validate_target(self, url: str | httpx.URL) -> None:
         """Reject invalid URLs and destinations outside the configured lab."""
         destination = httpx.URL(url)
@@ -34,13 +39,17 @@ class HTTPClient:
             or destination.host not in ("localhost", "127.0.0.1")
             or destination.userinfo
         ):
+            logger.warning("Rejected invalid or nonlocal HTTP target")
             raise httpx.InvalidURL("Expected a local HTTP(S) URL without credentials")
         if (
             destination.scheme != self._target.scheme
             or destination.host != self._target.host
             or destination.port != self._target.port
         ):
+            logger.warning("Rejected request outside authorized origin")
             raise httpx.InvalidURL("Destination is outside the authorized origin")
+
+        logger.info("Validated HTTP origin")
 
     def _check_request(self, request: httpx.Request) -> None:
         # HTTPX runs this hook before sending each hop, including redirects.
@@ -49,8 +58,15 @@ class HTTPClient:
     def get(self, url: str) -> httpx.Response:
         """Fetch an absolute URL, preserving HTTP status codes and HTTPX errors."""
         self.validate_target(url)
-        return self._client.get(url)
+        response = self._client.get(url)
+        logger.info(
+            "GET completed (HTTP %d, redirects=%d)",
+            response.status_code,
+            len(response.history),
+        )
+        return response
 
     def close(self) -> None:
         """Release pooled connections."""
         self._client.close()
+        logger.info("Closed HTTP client")

@@ -1,5 +1,6 @@
 """Rich terminal output for completed Astra assessments."""
 
+import logging
 from collections.abc import Sequence
 
 from rich import box
@@ -11,6 +12,7 @@ from rich.text import Text
 from src.schemas.result import AIAnalysis, FinalReport
 from src.schemas.user import DiscoveredUser
 
+logger = logging.getLogger(__name__)
 console = Console()
 
 
@@ -29,10 +31,13 @@ def display_banner(target_url: str) -> None:
         )
     )
 
+    logger.info("Displayed report banner")
+
 
 def display_users(users: Sequence[DiscoveredUser]) -> None:
     if not users:
         console.print("No user records returned.", style="dim")
+        logger.info("Displayed empty user list")
         return
     table = Table(
         title=f"Discovered users ({len(users)})",
@@ -53,6 +58,7 @@ def display_users(users: Sequence[DiscoveredUser]) -> None:
             _plain(user.profile_url or "-"),
         )
     console.print(table)
+    logger.info("Displayed %d users", len(users))
 
 
 def _section(title: str, items: Sequence[str], style: str) -> None:
@@ -60,17 +66,20 @@ def _section(title: str, items: Sequence[str], style: str) -> None:
         console.print(Text(title, style=style))
         for item in items:
             console.print(Text.assemble("  - ", _plain(item)))
+        logger.info("Displayed %s (%d items)", title, len(items))
 
 
 def display_ai_analysis(analysis: AIAnalysis | None) -> None:
     if analysis is None:
         console.print("AI analysis unavailable.", style="dim")
+        logger.info("Displayed analysis unavailable notice")
         return
     console.rule("AI analysis", style="cyan")
     console.print(Text.assemble(("Summary  ", "bold"), _plain(analysis.summary)))
     console.print(
         Text.assemble(("Security impact  ", "bold"), _plain(analysis.security_impact))
     )
+    logger.info("Displayed AI summary and security impact")
     _section("Recommendations", analysis.recommendations, "bold cyan")
 
 
@@ -81,6 +90,7 @@ def display_errors(errors: Sequence[str], limitations: Sequence[str] = ()) -> No
 
 def display_report(report: FinalReport) -> None:
     """Render factual observations separately from optional AI interpretation."""
+    logger.info("Rendering console report")
     display_banner(report.target_url)
     result = report.enumeration_result
     errors = list(report.errors)
@@ -102,6 +112,7 @@ def display_report(report: FinalReport) -> None:
         if result.error and result.error not in errors:
             errors.append(result.error)
 
+    logger.info("Displayed enumeration outcome")
     display_ai_analysis(report.ai_analysis)
     display_errors(errors, report.ai_analysis.limitations if report.ai_analysis else ())
     console.print(
@@ -111,3 +122,4 @@ def display_report(report: FinalReport) -> None:
             style="dim",
         )
     )
+    logger.info("Finished console report")
