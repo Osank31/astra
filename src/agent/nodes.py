@@ -12,6 +12,7 @@ from src.config import LabSettings
 from src.schemas.result import AIAnalysis, EnumerationResult, FinalReport
 from src.services.http_client import HTTPClient
 from src.services.llm import create_analysis_llm
+from src.tools.password_brute import brute_force_login
 from src.tools.rest_api import check_rest_api_exposure
 
 logger = logging.getLogger(__name__)
@@ -124,21 +125,42 @@ def analysis_node(state: AgentState) -> dict:
     return {"ai_analysis": analysis, "errors": []}
 
 def sample_node(state: AgentState) -> dict:
+    # result = state.get("enumeration_result")
+    # if result is None or not _has_evidence(result):
+    #     logger.warning("Skipped sample: insufficient evidence")
+    #     return {"sample_result": None, "errors": ["Insufficient evidence for sampling"]}
+    # try:
+    #     # Placeholder for sampling logic
+    #     sample_data = {"sample_info": "Sample data based on enumeration result"}
+    #     logger.info("Sampled data successfully")
+    # except Exception as exc:
+    #     logger.error("Sampling failed (%s)", type(exc).__name__)
+    #     return {
+    #         "sample_result": None,
+    #         "errors": [f"Sampling failed ({type(exc).__name__})"],
+    #     }
+    # return {"sample_result": sample_data}
+    
     result = state.get("enumeration_result")
-    if result is None or not _has_evidence(result):
+    
+    if not result or not _has_evidence(result):
         logger.warning("Skipped sample: insufficient evidence")
         return {"sample_result": None, "errors": ["Insufficient evidence for sampling"]}
+    
+    users=result.users
+    
+    usernames=[user.slug for user in users]
+    
     try:
-        # Placeholder for sampling logic
-        sample_data = {"sample_info": "Sample data based on enumeration result"}
-        logger.info("Sampled data successfully")
+        affected_usernames=brute_force_login("http://localhost:8080", usernames)
+        
+        return {"sample_result": {"affected_usernames": affected_usernames}}
     except Exception as exc:
-        logger.error("Sampling failed (%s)", type(exc).__name__)
+        logger.error("Brute force login failed (%s)", type(exc).__name__)
         return {
             "sample_result": None,
-            "errors": [f"Sampling failed ({type(exc).__name__})"],
+            "errors": [f"Brute force login failed ({type(exc).__name__})"],
         }
-    return {"sample_result": sample_data}
 
 
 def finalize_node(state: AgentState) -> dict:

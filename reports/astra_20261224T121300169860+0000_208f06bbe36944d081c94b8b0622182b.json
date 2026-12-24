@@ -1,0 +1,122 @@
+{
+  "target_url": "http://localhost:8080",
+  "enumeration_result": {
+    "target_url": "http://localhost:8080",
+    "technique": "rest_api",
+    "status": "exposed",
+    "status_code": 200,
+    "has_response_json": true,
+    "response_json": [
+      {
+        "id": 1,
+        "name": "labadmin",
+        "url": "http://localhost:8080",
+        "description": "",
+        "link": "http://localhost:8080/author/labadmin/",
+        "slug": "labadmin",
+        "avatar_urls": {
+          "24": "https://secure.gravatar.com/avatar/a5f52d14c3fc8186621560096e5d59e6244a40efd78c497223a37d64a98103e3?s=24&d=mm&r=g",
+          "48": "https://secure.gravatar.com/avatar/a5f52d14c3fc8186621560096e5d59e6244a40efd78c497223a37d64a98103e3?s=48&d=mm&r=g",
+          "96": "https://secure.gravatar.com/avatar/a5f52d14c3fc8186621560096e5d59e6244a40efd78c497223a37d64a98103e3?s=96&d=mm&r=g"
+        },
+        "meta": [],
+        "_links": {
+          "self": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users/1",
+              "targetHints": {
+                "allow": [
+                  "GET"
+                ]
+              }
+            }
+          ],
+          "collection": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users"
+            }
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "name": "rahul",
+        "url": "",
+        "description": "",
+        "link": "http://localhost:8080/author/rahul/",
+        "slug": "rahul",
+        "avatar_urls": {
+          "24": "https://secure.gravatar.com/avatar/66b842cbc490be154ddf333578010c653071ba4d32cc59424e87ca3477b571c2?s=24&d=mm&r=g",
+          "48": "https://secure.gravatar.com/avatar/66b842cbc490be154ddf333578010c653071ba4d32cc59424e87ca3477b571c2?s=48&d=mm&r=g",
+          "96": "https://secure.gravatar.com/avatar/66b842cbc490be154ddf333578010c653071ba4d32cc59424e87ca3477b571c2?s=96&d=mm&r=g"
+        },
+        "meta": [],
+        "_links": {
+          "self": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users/2",
+              "targetHints": {
+                "allow": [
+                  "GET"
+                ]
+              }
+            }
+          ],
+          "collection": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users"
+            }
+          ]
+        }
+      }
+    ],
+    "users": [
+      {
+        "user_id": 1,
+        "slug": "labadmin",
+        "display_name": "labadmin",
+        "profile_url": "http://localhost:8080/author/labadmin/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      },
+      {
+        "user_id": 2,
+        "slug": "rahul",
+        "display_name": "rahul",
+        "profile_url": "http://localhost:8080/author/rahul/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      }
+    ],
+    "evidence": [
+      "Response contains 2 JSON objects",
+      "Unauthenticated request disclosed 2 users"
+    ],
+    "error": null
+  },
+  "ai_analysis": {
+    "summary": "The REST API endpoint /wp-json/wp/v2/users returned a JSON array containing two user objects, including IDs, usernames, profile URLs, and avatar URLs, in response to an unauthenticated GET request. The HTTP status code was 200 and the response body was valid JSON, confirming that the endpoint is publicly accessible and discloses user information.",
+    "security_impact": "The disclosure of user identities and profile URLs can facilitate social engineering, credential guessing, or further enumeration of site content. While the data itself is not highly sensitive, it provides a foothold for attackers to target specific users or craft more tailored attacks. The impact is moderate, but the lack of authentication on this endpoint represents a security weakness.",
+    "recommendations": [
+      "Restrict access to the /wp-json/wp/v2/users endpoint by requiring authentication or role-based permissions.",
+      "Implement a filter or plugin to hide or obfuscate user data from unauthenticated requests.",
+      "Consider disabling or limiting the REST API for non-essential endpoints.",
+      "Audit other REST API endpoints for similar exposure.",
+      "Apply the principle of least privilege to all API routes.",
+      "Use security plugins or custom code to enforce authentication on user data endpoints."
+    ],
+    "limitations": [
+      "Only the /wp-json/wp/v2/users endpoint was tested; other endpoints may also expose sensitive data.",
+      "The analysis does not cover whether additional authentication mechanisms (e.g., OAuth, application passwords) are available elsewhere.",
+      "The impact assessment is based solely on the disclosed data; further exploitation potential depends on other site configurations and vulnerabilities."
+    ]
+  },
+  "sample_result": {
+    "affected_usernames": [
+      "labadmin",
+      "rahul"
+    ]
+  },
+  "started_at": "2026-12-24T12:13:00.169860Z",
+  "completed_at": "2026-12-24T12:13:30.917445Z",
+  "duration_seconds": 30.747585,
+  "errors": []
+}
