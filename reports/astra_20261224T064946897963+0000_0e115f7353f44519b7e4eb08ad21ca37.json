@@ -1,0 +1,47 @@
+{
+  "target_url": "http://localhost:8080",
+  "enumeration_result": {
+    "target_url": "http://localhost:8080",
+    "technique": "rest_api",
+    "status": "exposed",
+    "status_code": 200,
+    "users": [
+      {
+        "user_id": 1,
+        "slug": "labadmin",
+        "display_name": "labadmin",
+        "profile_url": "http://localhost:8080/author/labadmin/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      },
+      {
+        "user_id": 2,
+        "slug": "rahul",
+        "display_name": "rahul",
+        "profile_url": "http://localhost:8080/author/rahul/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      }
+    ],
+    "evidence": [
+      "Response contains 2 JSON objects",
+      "Unauthenticated request disclosed 2 users"
+    ],
+    "error": null
+  },
+  "ai_analysis": {
+    "summary": "Unauthenticated request to http://localhost:8080/wp-json/wp/v2/users returned a list of two users (labadmin and rahul). The response status was 200 and the evidence confirms that the endpoint disclosed user information without requiring authentication.",
+    "security_impact": "The disclosure allows an attacker to enumerate existing user accounts, which can be used for credential stuffing, phishing, or targeted attacks. The impact is moderate to high depending on the sensitivity of the user data and the overall security posture of the site.",
+    "recommendations": [
+      "Restrict access to the /wp-json/wp/v2/users endpoint to authenticated users only, e.g., by adding authentication middleware or role checks.",
+      "Disable or limit the REST API user endpoint if it is not required for application functionality.",
+      "Implement rate limiting and monitoring for the REST API to detect abuse.",
+      "Consider using a plugin or custom code to enforce stricter permissions on REST API endpoints.",
+      "Review other REST API endpoints for similar exposure.",
+      "Apply the principle of least privilege for API access."
+    ],
+    "limitations": []
+  },
+  "started_at": "2026-12-24T06:49:46.897963Z",
+  "completed_at": "2026-12-24T06:49:59.213244Z",
+  "duration_seconds": 12.315281,
+  "errors": []
+}

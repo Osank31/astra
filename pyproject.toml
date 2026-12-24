@@ -21,7 +21,16 @@ dependencies = [
 ]
 
 [project.scripts]
-astra = "astra:main"
+astra = "src.main:app"
+
+[tool.pytest.ini_options]
+addopts = "-m 'not live'"
+markers = ["live: requires the local WordPress lab"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.uv.build-backend]
+module-name = "src"
+module-root = ""
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]

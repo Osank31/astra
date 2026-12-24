@@ -146,9 +146,19 @@ def check_rest_api_exposure(
     logger.info("REST API returned HTTP %d", status_code)
 
     if status_code != 200:
+        if status_code >= 500:
+            logger.error("REST API server error (HTTP %d)", status_code)
+            return build_result(
+                target_url=target_url,
+                status="error",
+                status_code=status_code,
+                evidence=[f"Endpoint returned HTTP {status_code}"],
+                error=f"Server error (HTTP {status_code})",
+            )
+        status = "not_exposed" if status_code in (401, 403) else "inconclusive"
         return build_result(
             target_url=target_url,
-            status="not_exposed",
+            status=status,
             status_code=status_code,
             evidence=[f"Endpoint returned HTTP {status_code}"],
         )

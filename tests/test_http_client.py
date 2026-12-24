@@ -6,6 +6,12 @@ from src.services.http_client import HTTPClient
 ORIGIN = "http://localhost:8080"
 
 
+@pytest.mark.parametrize("timeout", [0, -1, float("nan"), float("inf")])
+def test_invalid_timeout(timeout):
+    with pytest.raises(ValueError, match="Timeout"):
+        HTTPClient(timeout=timeout)
+
+
 @pytest.mark.parametrize("url", ["invalid", "https://example.org", "ftp://localhost"])
 def test_invalid_configuration(url):
     with pytest.raises(httpx.InvalidURL):

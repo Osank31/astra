@@ -1,20 +1,53 @@
+from contextlib import closing
+
 import httpx
 import pytest
+import respx
 
 from src.services.http_client import HTTPClient
 from src.tools.rest_api import (
-    validate_response,
     build_result,
-    handle_http_error,
     check_rest_api_exposure,
+    handle_http_error,
+    validate_response,
 )
 
 TARGET_URL = "http://localhost:8080"
 
 
+@pytest.mark.parametrize(
+    "payload,status,slugs",
+    [
+        ([], "not_exposed", []),
+        ({"error": "mock"}, "inconclusive", []),
+        ([{"id": True, "slug": "mock-invalid"}], "inconclusive", []),
+        (
+            [
+                {"id": 7, "slug": "mock-user"},
+                {"id": 7, "slug": "mock-duplicate"},
+                {"id": 8, "slug": " "},
+            ],
+            "exposed",
+            ["mock-user"],
+        ),
+    ],
+)
+def test_synthetic_responses(payload, status, slugs):
+    endpoint = TARGET_URL + "/wp-json/wp/v2/users"
+    with respx.mock(assert_all_mocked=True) as router, closing(HTTPClient()) as client:
+        route = router.get(endpoint).respond(200, json=payload)
+        result = check_rest_api_exposure(TARGET_URL, client)
+    assert route.call_count == 1
+    assert result.status == status
+    assert [user.slug for user in result.users] == slugs
+    assert all(user.evidence_url == endpoint for user in result.users)
+    assert result.evidence
+
+
 # ----------------------------------------
 # Response validation tests
 # ----------------------------------------
+
 
 def test_validate_empty_json_list():
     response = httpx.Response(200, json=[])
@@ -51,6 +84,7 @@ def test_validate_unsuccessful_status(status_code):
 # Result construction tests
 # ----------------------------------------
 
+
 def test_build_result():
     result = build_result(
         target_url=TARGET_URL,
@@ -81,6 +115,7 @@ def test_build_error_result():
 # ----------------------------------------
 # HTTP error handling tests
 # ----------------------------------------
+
 
 @pytest.mark.parametrize(
     "exception, expected_message",
@@ -114,6 +149,7 @@ def test_handle_http_error(exception, expected_message):
 # ----------------------------------------
 # HTTP response classification tests
 # ----------------------------------------
+
 
 @pytest.mark.parametrize(
     "status_code, expected_status",

@@ -10,6 +10,29 @@ from src.schemas.result import AIAnalysis, EnumerationResult
 URL = "http://localhost:8080"
 
 
+def test_unvalidated_node_refuses_tool(monkeypatch):
+    tool = Mock()
+    monkeypatch.setattr(nodes, "check_rest_api_exposure", tool)
+    update = nodes.enumeration_node({"target_url": URL, "target_validated": False})
+    assert update["enumeration_result"] is None
+    assert update["errors"]
+    tool.assert_not_called()
+
+
+def test_invalid_mock_analysis_preserves_findings(monkeypatch):
+    result = EnumerationResult(target_url=URL, status="inconclusive", evidence=["Mock"])
+    original = result.model_copy(deep=True)
+    model = Mock()
+    model.invoke.return_value = {"summary": "Mock missing impact"}
+    monkeypatch.setattr(nodes, "create_analysis_llm", lambda: model)
+    update = nodes.analysis_node({"enumeration_result": result, "errors": ["prior"]})
+    assert update["ai_analysis"] is None
+    assert len(update["errors"]) == 1
+    assert "prior" not in update["errors"]
+    assert result == original
+    assert "enumeration_result" not in update
+
+
 @pytest.fixture
 def workflow(monkeypatch):
     monkeypatch.setenv("TARGET_URL", URL)
