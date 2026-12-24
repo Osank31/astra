@@ -2,10 +2,9 @@ from datetime import UTC, datetime
 from unittest.mock import Mock
 
 import pytest
-from langgraph.graph import END, START, StateGraph
 
 from src.agent import nodes
-from src.agent.state import AgentState
+from src.agent.graph import compile_graph, run_agent
 from src.schemas.result import AIAnalysis, EnumerationResult
 
 URL = "http://localhost:8080"
@@ -15,17 +14,31 @@ URL = "http://localhost:8080"
 def workflow(monkeypatch):
     monkeypatch.setenv("TARGET_URL", URL)
     monkeypatch.setenv("ALLOWED_TARGET_HOSTS", '["localhost"]')
-    graph = StateGraph(AgentState)
-    graph.add_node("validate", nodes.validate_target_node)
-    graph.add_node("enumeration", nodes.enumeration_node)
-    graph.add_node("analysis", nodes.analysis_node)
-    graph.add_node("finalize", nodes.finalize_node)
-    graph.add_edge(START, "validate")
-    graph.add_conditional_edges("validate", nodes.route_after_validation)
-    graph.add_conditional_edges("enumeration", nodes.route_after_enumeration)
-    graph.add_edge("analysis", "finalize")
-    graph.add_edge("finalize", END)
-    return graph.compile()
+    return compile_graph()
+
+
+def test_run_agent_isolates_runs(monkeypatch):
+    monkeypatch.setenv("TARGET_URL", URL)
+    monkeypatch.setenv("ALLOWED_TARGET_HOSTS", '["localhost"]')
+    result = EnumerationResult(target_url=URL, status="not_exposed", status_code=403)
+    tool = Mock(return_value=result)
+    model = Mock()
+    analysis = AIAnalysis(summary="Access denied", security_impact="Unknown")
+    model.invoke.return_value = analysis
+    monkeypatch.setattr(nodes, "check_rest_api_exposure", tool)
+    monkeypatch.setattr(nodes, "create_analysis_llm", lambda: model)
+
+    rejected = run_agent("https://example.org")
+    assert rejected.errors
+    assert rejected.enumeration_result is None
+    assert rejected.ai_analysis is None
+    report = run_agent(URL)
+    assert report.errors == []
+    assert report.started_at.tzinfo == UTC
+    assert report.enumeration_result == result
+    assert report.ai_analysis == analysis
+    tool.assert_called_once()
+    model.invoke.assert_called_once()
 
 
 @pytest.mark.parametrize("url", ["https://example.org", "http://localhost:9000"])
