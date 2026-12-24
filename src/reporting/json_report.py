@@ -7,17 +7,10 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
-
+from src.config import ReportSettings
 from src.schemas.result import FinalReport
 
 logger = logging.getLogger(__name__)
-
-
-class _ReportSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-
-    reports_dir: Path = Path("reports")
 
 
 def generate_filename(started_at: datetime) -> str:
@@ -35,9 +28,11 @@ def serialize_report(report: FinalReport) -> dict[str, Any]:
 
 
 def save_report(report: FinalReport, reports_dir: str | Path | None = None) -> Path:
-    """Write a new report under REPORTS_DIR unless a directory is supplied."""
+    """Write a new report under REPORT_DIRECTORY unless a directory is supplied."""
     directory = (
-        Path(reports_dir) if reports_dir is not None else _ReportSettings().reports_dir
+        Path(reports_dir)
+        if reports_dir is not None
+        else ReportSettings().report_directory
     )
     logger.info("Selected reports directory")
     data = json.dumps(

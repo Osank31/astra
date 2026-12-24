@@ -12,12 +12,13 @@ def test_model_settings(monkeypatch):
     monkeypatch.setenv("LLM_TEMPERATURE", "0.2")
     monkeypatch.setenv("MAX_RETRIES", "1")
     monkeypatch.setenv("REQUEST_TIMEOUT", "15")
+    monkeypatch.setenv("LLM_TIMEOUT", "25")
     model = create_llm()
     assert model.groq_api_key.get_secret_value() == "test-key"
     assert model.model_name == "test-model"
     assert model.temperature == 0.2
     assert model.max_retries == 1
-    assert model.request_timeout == 15
+    assert model.request_timeout == 25
 
 
 def test_structured_analysis(monkeypatch):

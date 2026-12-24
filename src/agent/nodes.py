@@ -4,11 +4,11 @@ from datetime import datetime
 from typing import Literal
 
 import httpx
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict, SettingsError
+from pydantic_settings import SettingsError
 
 from src.agent.prompts import build_analysis_prompt
 from src.agent.state import AgentState
+from src.config import LabSettings
 from src.schemas.result import AIAnalysis, EnumerationResult, FinalReport
 from src.services.http_client import HTTPClient
 from src.services.llm import create_analysis_llm
@@ -17,19 +17,11 @@ from src.tools.rest_api import check_rest_api_exposure
 logger = logging.getLogger(__name__)
 
 
-class _LabSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-
-    target_url: str = "http://localhost:8080"
-    allowed_target_hosts: list[str] = ["localhost", "127.0.0.1"]
-    request_timeout: float = Field(10, gt=0, allow_inf_nan=False)
-
-
 def _lab_client(target: str) -> HTTPClient:
-    settings = _LabSettings()
+    settings = LabSettings()
     logger.info("Loaded lab configuration")
     url = httpx.URL(target)
-    if url.host not in settings.allowed_target_hosts or url.query or url.fragment:
+    if url.host not in settings.allowed_targets or url.query or url.fragment:
         raise ValueError("Invalid lab target")
     logger.info("Passed host and URL checks")
     client = HTTPClient(settings.target_url, timeout=settings.request_timeout)
