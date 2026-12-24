@@ -154,6 +154,27 @@ The HTTP client checks redirects against the same origin. Adding a remote
 hostname to the allowlist cannot enable external testing.
 
 
+### 3. Start the local WordPress lab
+
+With Docker running, start both services from the repository root and check
+their status.
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+Open [WordPress](http://localhost:8080) once MySQL is healthy. On first
+launch, complete the installer with a synthetic administrator account.
+In the dashboard, go to **Users → Add New User** to create additional
+test accounts. Use fictional details and unique passwords for each account.
+
+> [!WARNING]
+> The full CLI can automatically attempt logins against this lab. It has
+> no read-only mode. The report walkthrough below runs offline.
+
+When finished, run `docker compose down` from the repository root.
+
 The [Compose file](docker-compose.yml) defines WordPress on loopback port
 8080 and MySQL 8.0. Named volumes retain both services' data across restarts.
 The repository's [restriction plugin](restrict-users.php) is not mounted by
@@ -164,7 +185,7 @@ including fields omitted from the user table. Only use data approved for
 sharing with Groq. The terminal and saved file also contain the decoded body.
 Keep credentials out of version control and review reports before sharing.
 
-### 3. Generate a local report
+### 4. Generate a local report
 
 To see how Astra presents a finding, run this PowerShell example. It creates a
 synthetic report in memory and passes it to the same renderer and JSON writer
@@ -199,7 +220,7 @@ The final line gives the file path. The AI section is unavailable because the
 example supplies no model response. An empty list tells us what was returned
 on this request. It leaves the site's access policy unknown.
 
-### 4. Interpret the output
+### 5. Interpret the output
 
 A second synthetic example illustrates the difference between the HTTP status
 and the status inside a WordPress error object. Timestamps and some fields
