@@ -9,7 +9,6 @@ logger = logging.getLogger(__name__)
 LOGIN_PATH = "/wp-login.php"
 LOGGED_IN_COOKIE_PREFIX = "wordpress_logged_in_"
 COMMON_PASSWORDS = [
-    "Osankverma@31012004",
     "123456",
     "password",
     "123456789",
@@ -159,12 +158,3 @@ def brute_force_login(target_url: str, usernames: list[str]) -> list[str]:
         return [username for _, _, username in affected_usernames]
 
     raise LoginError("All password attempts failed.")
-
-
-if __name__ == "__main__":    
-    try:
-        cookies, password = brute_force_login("http://localhost:8080", ["labadmin"])
-        print("Successfully logged in! Session cookies:")
-        print("Successfully logged in with password: %r", password)
-    except LoginError as e:
-        print(f"Login failed: {e}")

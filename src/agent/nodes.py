@@ -125,7 +125,9 @@ def analysis_node(state: AgentState) -> dict:
     return {"ai_analysis": analysis, "errors": []}
 
 def sample_node(state: AgentState) -> dict:
-    
+    """
+    Sample node for brute-forcing simple passwords.
+    """
     result = state.get("enumeration_result")
     
     if not result or not _has_evidence(result):
@@ -137,7 +139,7 @@ def sample_node(state: AgentState) -> dict:
     usernames=[user.slug for user in users]
     
     try:
-        affected_usernames=brute_force_login("http://localhost:8080", usernames)
+        affected_usernames=brute_force_login(state["target_url"], usernames)
         
         return {"simple_passwords": {"affected_usernames": affected_usernames}}
     except Exception as exc:
