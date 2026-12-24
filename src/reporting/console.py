@@ -1,0 +1,113 @@
+"""Rich terminal output for completed Astra assessments."""
+
+from collections.abc import Sequence
+
+from rich import box
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
+
+from src.schemas.result import AIAnalysis, FinalReport
+from src.schemas.user import DiscoveredUser
+
+console = Console()
+
+
+def _plain(value: str) -> Text:
+    """Keep external values literal and prevent terminal control sequences."""
+    return Text("".join(c if c.isprintable() else " " for c in value))
+
+
+def display_banner(target_url: str) -> None:
+    console.print(
+        Panel(
+            Text.assemble(("Target  ", "bold"), _plain(target_url)),
+            title="ASTRA | WordPress assessment",
+            title_align="left",
+            border_style="cyan",
+        )
+    )
+
+
+def display_users(users: Sequence[DiscoveredUser]) -> None:
+    if not users:
+        console.print("No user records returned.", style="dim")
+        return
+    table = Table(
+        title=f"Discovered users ({len(users)})",
+        title_justify="left",
+        box=box.SIMPLE,
+        header_style="bold cyan",
+        expand=True,
+    )
+    table.add_column("ID", justify="right")
+    table.add_column("Slug", overflow="fold")
+    table.add_column("Display name", overflow="fold")
+    table.add_column("Profile URL", overflow="fold")
+    for user in users:
+        table.add_row(
+            str(user.user_id),
+            _plain(user.slug),
+            _plain(user.display_name or "-"),
+            _plain(user.profile_url or "-"),
+        )
+    console.print(table)
+
+
+def _section(title: str, items: Sequence[str], style: str) -> None:
+    if items:
+        console.print(Text(title, style=style))
+        for item in items:
+            console.print(Text.assemble("  - ", _plain(item)))
+
+
+def display_ai_analysis(analysis: AIAnalysis | None) -> None:
+    if analysis is None:
+        console.print("AI analysis unavailable.", style="dim")
+        return
+    console.rule("AI analysis", style="cyan")
+    console.print(Text.assemble(("Summary  ", "bold"), _plain(analysis.summary)))
+    console.print(
+        Text.assemble(("Security impact  ", "bold"), _plain(analysis.security_impact))
+    )
+    _section("Recommendations", analysis.recommendations, "bold cyan")
+
+
+def display_errors(errors: Sequence[str], limitations: Sequence[str] = ()) -> None:
+    _section("Errors", errors, "bold red")
+    _section("Limitations", limitations, "bold yellow")
+
+
+def display_report(report: FinalReport) -> None:
+    """Render factual observations separately from optional AI interpretation."""
+    display_banner(report.target_url)
+    result = report.enumeration_result
+    errors = list(report.errors)
+    if result is None:
+        console.print("No enumeration result available.", style="yellow")
+    else:
+        status = result.status.replace("_", " ").upper()
+        color = "red" if result.status in {"exposed", "error"} else "yellow"
+        line = Text.assemble(
+            _plain(result.technique.replace("_", " ").upper()),
+            "  |  ",
+            (status, f"bold {color}"),
+        )
+        if result.status_code is not None:
+            line.append(f"  |  HTTP {result.status_code}")
+        console.print(line)
+        _section("Evidence", result.evidence, "bold cyan")
+        display_users(result.users)
+        if result.error and result.error not in errors:
+            errors.append(result.error)
+
+    display_ai_analysis(report.ai_analysis)
+    display_errors(errors, report.ai_analysis.limitations if report.ai_analysis else ())
+    console.print(
+        Text(
+            f"Completed {report.completed_at.isoformat(timespec='seconds')}  |  "
+            f"Duration {report.duration_seconds:.2f} s",
+            style="dim",
+        )
+    )
