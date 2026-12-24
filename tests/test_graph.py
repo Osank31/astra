@@ -50,6 +50,8 @@ def test_response_reaches_model_and_reports(monkeypatch, tmp_path, capsys, code,
     model.invoke.assert_called_once()
     prompt = json.loads(model.invoke.call_args.args[0][1].content)
     saved = json.loads(save_report(report, tmp_path).read_text(encoding="utf-8"))
+    assert report.sample_result == {"sample_info": "Sample data based on enumeration result"}
+    assert saved["sample_result"] == report.sample_result
     for data in (prompt, saved["enumeration_result"]):
         assert data["status_code"] == code
         assert data["has_response_json"] is True
@@ -57,6 +59,8 @@ def test_response_reaches_model_and_reports(monkeypatch, tmp_path, capsys, code,
     display_report(report)
     output = capsys.readouterr().out.split("Response JSON\n", 1)[1]
     assert json.JSONDecoder().raw_decode(output)[0] == body
+    sample = output.split("Sample result\n", 1)[1]
+    assert json.JSONDecoder().raw_decode(sample)[0] == report.sample_result
 
 
 @pytest.mark.parametrize(
@@ -64,7 +68,7 @@ def test_response_reaches_model_and_reports(monkeypatch, tmp_path, capsys, code,
     [
         ("https://example.invalid", None, ["validate", "finalize"]),
         (URL, 503, ["validate", "enumeration", "finalize"]),
-        (URL, 200, ["validate", "enumeration", "analysis", "finalize"]),
+        (URL, 200, ["validate", "enumeration", "analysis", "sample", "finalize"]),
     ],
 )
 def test_mock_execution_order(monkeypatch, target, code, expected):
@@ -85,7 +89,10 @@ def test_mock_execution_order(monkeypatch, target, code, expected):
             )
         updates = list(compile_graph().stream(initial, stream_mode="updates"))
         assert len(router.calls) == int(code is not None)
-    assert [key for update in updates for key in update] == expected
+    order = [key for update in updates for key in update]
+    if code == 200:
+        order[2:4] = sorted(order[2:4])  # Parallel nodes may finish in either order.
+    assert order == expected
     report = updates[-1]["finalize"]["final_report"]
     assert model.invoke.call_count == int(code == 200)
     if code == 200:
@@ -93,4 +100,5 @@ def test_mock_execution_order(monkeypatch, target, code, expected):
         assert report.enumeration_result.users[0].slug == "mock-user"
     else:
         assert report.ai_analysis is None
+        assert report.sample_result is None
         assert report.errors

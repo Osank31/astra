@@ -19,12 +19,15 @@ def build_graph() -> StateGraph:
     graph.add_node("validate", nodes.validate_target_node)
     graph.add_node("enumeration", nodes.enumeration_node)
     graph.add_node("analysis", nodes.analysis_node)
+    graph.add_node("sample", nodes.sample_node)
     graph.add_node("finalize", nodes.finalize_node)
-    logger.info("Registered workflow nodes: validate, enumeration, analysis, finalize")
+    logger.info("Registered workflow nodes: validate, enumeration, analysis, sample, finalize")
     graph.add_edge(START, "validate")
     graph.add_conditional_edges("validate", nodes.route_after_validation)
-    graph.add_conditional_edges("enumeration", nodes.route_after_enumeration)
-    graph.add_edge("analysis", "finalize")
+    graph.add_conditional_edges(
+        "enumeration", nodes.route_after_enumeration, ["analysis", "sample", "finalize"]
+    )
+    graph.add_edge(["analysis", "sample"], "finalize")
     graph.add_edge("finalize", END)
     logger.info("Connected graph edges and conditional routes")
     return graph
@@ -46,6 +49,7 @@ def run_agent(target_url: str) -> FinalReport:
         "target_validated": False,
         "enumeration_result": None,
         "ai_analysis": None,
+        "sample_result": None,
         "final_report": None,
         "errors": [],
         "started_at": datetime.now(UTC),

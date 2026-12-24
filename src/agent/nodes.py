@@ -91,13 +91,13 @@ def _has_evidence(result: EnumerationResult) -> bool:
     )
 
 
-def route_after_enumeration(state: AgentState) -> Literal["analysis", "finalize"]:
+def route_after_enumeration(state: AgentState) -> list[str]:
     result = state.get("enumeration_result")
     if result is not None and _has_evidence(result):
-        route = "analysis"
+        route = ["analysis", "sample"]
     else:
-        route = "finalize"
-    logger.info("Enumeration route: %s", route)
+        route = ["finalize"]
+    logger.info("Enumeration route: %s", ", ".join(route))
     return route
 
 
@@ -123,6 +123,23 @@ def analysis_node(state: AgentState) -> dict:
     logger.info("Validated AI analysis")
     return {"ai_analysis": analysis, "errors": []}
 
+def sample_node(state: AgentState) -> dict:
+    result = state.get("enumeration_result")
+    if result is None or not _has_evidence(result):
+        logger.warning("Skipped sample: insufficient evidence")
+        return {"sample_result": None, "errors": ["Insufficient evidence for sampling"]}
+    try:
+        # Placeholder for sampling logic
+        sample_data = {"sample_info": "Sample data based on enumeration result"}
+        logger.info("Sampled data successfully")
+    except Exception as exc:
+        logger.error("Sampling failed (%s)", type(exc).__name__)
+        return {
+            "sample_result": None,
+            "errors": [f"Sampling failed ({type(exc).__name__})"],
+        }
+    return {"sample_result": sample_data}
+
 
 def finalize_node(state: AgentState) -> dict:
     started = state["started_at"]
@@ -131,6 +148,7 @@ def finalize_node(state: AgentState) -> dict:
         target_url=state["target_url"],
         enumeration_result=state.get("enumeration_result"),
         ai_analysis=state.get("ai_analysis"),
+        sample_result=state.get("sample_result"),
         started_at=started,
         completed_at=completed,
         duration_seconds=max(0.0, (completed - started).total_seconds()),

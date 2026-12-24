@@ -14,4 +14,5 @@ class AgentState(TypedDict):
     ai_analysis: AIAnalysis | None
     final_report: FinalReport | None
     errors: Annotated[list[str], add]
+    sample_result: dict | None
     started_at: datetime

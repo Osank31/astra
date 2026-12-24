@@ -1,0 +1,119 @@
+{
+  "target_url": "http://localhost:8080",
+  "enumeration_result": {
+    "target_url": "http://localhost:8080",
+    "technique": "rest_api",
+    "status": "exposed",
+    "status_code": 200,
+    "has_response_json": true,
+    "response_json": [
+      {
+        "id": 1,
+        "name": "labadmin",
+        "url": "http://localhost:8080",
+        "description": "",
+        "link": "http://localhost:8080/author/labadmin/",
+        "slug": "labadmin",
+        "avatar_urls": {
+          "24": "https://secure.gravatar.com/avatar/a5f52d14c3fc8186621560096e5d59e6244a40efd78c497223a37d64a98103e3?s=24&d=mm&r=g",
+          "48": "https://secure.gravatar.com/avatar/a5f52d14c3fc8186621560096e5d59e6244a40efd78c497223a37d64a98103e3?s=48&d=mm&r=g",
+          "96": "https://secure.gravatar.com/avatar/a5f52d14c3fc8186621560096e5d59e6244a40efd78c497223a37d64a98103e3?s=96&d=mm&r=g"
+        },
+        "meta": [],
+        "_links": {
+          "self": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users/1",
+              "targetHints": {
+                "allow": [
+                  "GET"
+                ]
+              }
+            }
+          ],
+          "collection": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users"
+            }
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "name": "rahul",
+        "url": "",
+        "description": "",
+        "link": "http://localhost:8080/author/rahul/",
+        "slug": "rahul",
+        "avatar_urls": {
+          "24": "https://secure.gravatar.com/avatar/66b842cbc490be154ddf333578010c653071ba4d32cc59424e87ca3477b571c2?s=24&d=mm&r=g",
+          "48": "https://secure.gravatar.com/avatar/66b842cbc490be154ddf333578010c653071ba4d32cc59424e87ca3477b571c2?s=48&d=mm&r=g",
+          "96": "https://secure.gravatar.com/avatar/66b842cbc490be154ddf333578010c653071ba4d32cc59424e87ca3477b571c2?s=96&d=mm&r=g"
+        },
+        "meta": [],
+        "_links": {
+          "self": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users/2",
+              "targetHints": {
+                "allow": [
+                  "GET"
+                ]
+              }
+            }
+          ],
+          "collection": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users"
+            }
+          ]
+        }
+      }
+    ],
+    "users": [
+      {
+        "user_id": 1,
+        "slug": "labadmin",
+        "display_name": "labadmin",
+        "profile_url": "http://localhost:8080/author/labadmin/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      },
+      {
+        "user_id": 2,
+        "slug": "rahul",
+        "display_name": "rahul",
+        "profile_url": "http://localhost:8080/author/rahul/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      }
+    ],
+    "evidence": [
+      "Response contains 2 JSON objects",
+      "Unauthenticated request disclosed 2 users"
+    ],
+    "error": null
+  },
+  "ai_analysis": {
+    "summary": "The REST API endpoint /wp-json/wp/v2/users returned a list of two user objects in JSON format without requiring authentication. The response includes user IDs, usernames, profile URLs, and avatar URLs, indicating that user enumeration is possible. The HTTP status code was 200, and the response JSON was successfully parsed, confirming the disclosure.",
+    "security_impact": "The unauthenticated disclosure of user identities and profile information can aid attackers in social engineering, credential guessing, or further enumeration. While the impact is limited to user data, it may facilitate targeted attacks if additional sensitive endpoints exist.",
+    "recommendations": [
+      "Restrict access to the /wp-json/wp/v2/users endpoint by requiring authentication or role-based permissions.",
+      "Configure the REST API to return minimal data (e.g., only public fields) or disable the endpoint entirely if not needed.",
+      "Implement rate limiting or IP blocking for repeated enumeration attempts.",
+      "Ensure that user passwords are stored securely and consider adding a security question or two-factor authentication for admin accounts.",
+      "Review other REST API endpoints for similar exposure.",
+      "Apply the principle of least privilege to all API routes."
+    ],
+    "limitations": [
+      "Only the /wp-json/wp/v2/users endpoint was tested; other endpoints may also be exposed.",
+      "The analysis does not confirm whether other sensitive data (e.g., email addresses) are available elsewhere.",
+      "No assessment of the site's overall security posture beyond this single check was performed."
+    ]
+  },
+  "sample_result": {
+    "sample_info": "Sample data based on enumeration result"
+  },
+  "started_at": "2026-12-24T11:43:40.155646Z",
+  "completed_at": "2026-12-24T11:43:53.257627Z",
+  "duration_seconds": 13.101981,
+  "errors": []
+}

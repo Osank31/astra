@@ -37,7 +37,7 @@ def test_step_logs_preserve_privacy(caplog, monkeypatch, tmp_path):
         "Validation route: enumeration",
         "GET completed",
         "Parsed user record",
-        "Enumeration route: analysis",
+        "Enumeration route: analysis, sample",
         "Built analysis prompt",
         "AI analysis failed",
         "Finalized report",
@@ -46,5 +46,6 @@ def test_step_logs_preserve_privacy(caplog, monkeypatch, tmp_path):
         "Saved JSON report",
     ):
         assert any(step in message for message in messages), step
-    assert caplog.messages.count("Enumeration route: analysis") == 1
+    assert caplog.messages.count("Enumeration route: analysis, sample") == 1
+    assert caplog.messages.count("Sampled data successfully") == 1
     assert "private-" not in caplog.text
