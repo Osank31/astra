@@ -7,14 +7,6 @@ Astra records the HTTP evidence, extracts user IDs and slugs, and presents the
 result in the terminal and a JSON file. Groq adds a structured interpretation
 that reviewers can compare with the original response.
 
-> [!WARNING]
-> **The full CLI can attempt logins automatically.** The sample branch in
-> [nodes.py](src/agent/nodes.py) uses a fixed destination of `http://localhost:8080`,
-> even if the REST target changes. It uses returned slugs without verifying
-> administrator roles. There is no CLI switch to disable this branch.
-> Use only an isolated, authorized lab with synthetic accounts. The offline
-> walkthrough below exercises reporting without contacting WordPress or Groq.
-
 1. [Approach and rationale](#approach-and-rationale)
 2. [Architecture overview](#architecture-overview)
 3. [Setup and usage instructions](#setup-and-usage-instructions)
@@ -169,9 +161,10 @@ launch, complete the installer with a synthetic administrator account.
 In the dashboard, go to **Users → Add New User** to create additional
 test accounts. Use fictional details and unique passwords for each account.
 
-> [!WARNING]
-> The full CLI can automatically attempt logins against this lab. It has
-> no read-only mode. The report walkthrough below runs offline.
+Use an isolated, authorized lab. The [sample branch](src/agent/nodes.py)
+can automatically attempt logins at `http://localhost:8080` even when the
+REST target changes. It uses returned slugs without checking administrator
+roles. The CLI has no switch to disable this behavior.
 
 When finished, run `docker compose down` from the repository root.
 
