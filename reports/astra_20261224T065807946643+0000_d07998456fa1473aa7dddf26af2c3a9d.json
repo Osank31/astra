@@ -1,0 +1,33 @@
+{
+  "target_url": "http://localhost:8080",
+  "enumeration_result": {
+    "target_url": "http://localhost:8080",
+    "technique": "rest_api",
+    "status": "inconclusive",
+    "status_code": 200,
+    "users": [],
+    "evidence": [
+      "Unexpected response format"
+    ],
+    "error": null
+  },
+  "ai_analysis": {
+    "summary": "The test returned an HTTP 200 response with an unexpected response format, leading to an inconclusive assessment of whether the REST API endpoint discloses sensitive information. No user data or other sensitive content was observed in the evidence provided.",
+    "security_impact": "The evidence is insufficient to determine whether the endpoint discloses sensitive data. The unexpected format may indicate a misconfiguration or a potential vulnerability, but without further context the impact cannot be assessed.",
+    "recommendations": [
+      "Verify the expected response schema for the endpoint and compare it against the actual response to identify discrepancies.",
+      "Perform additional tests with authenticated and unauthenticated requests to see if sensitive data is returned under different conditions.",
+      "Check server logs and error messages for any leakage of internal information.",
+      "Implement strict response validation and error handling to prevent accidental disclosure of internal state."
+    ],
+    "limitations": [
+      "The status is marked as inconclusive, so the result does not confirm exposure or protection.",
+      "The evidence does not include the expected response format or any payload used, limiting the ability to assess the nature of the discrepancy.",
+      "Only a single request was examined; broader testing may reveal additional issues."
+    ]
+  },
+  "started_at": "2026-12-24T06:58:07.946643Z",
+  "completed_at": "2026-12-24T06:58:20.031352Z",
+  "duration_seconds": 12.084709,
+  "errors": []
+}

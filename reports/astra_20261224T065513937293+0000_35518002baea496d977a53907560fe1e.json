@@ -1,0 +1,50 @@
+{
+  "target_url": "http://localhost:8080",
+  "enumeration_result": {
+    "target_url": "http://localhost:8080",
+    "technique": "rest_api",
+    "status": "exposed",
+    "status_code": 200,
+    "users": [
+      {
+        "user_id": 1,
+        "slug": "labadmin",
+        "display_name": "labadmin",
+        "profile_url": "http://localhost:8080/author/labadmin/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      },
+      {
+        "user_id": 2,
+        "slug": "rahul",
+        "display_name": "rahul",
+        "profile_url": "http://localhost:8080/author/rahul/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      }
+    ],
+    "evidence": [
+      "Response contains 2 JSON objects",
+      "Unauthenticated request disclosed 2 users"
+    ],
+    "error": null
+  },
+  "ai_analysis": {
+    "summary": "The unauthenticated REST API endpoint /wp-json/wp/v2/users returned a list of two user objects, confirming that user enumeration is possible. The response was received with HTTP 200 and the evidence explicitly states that two users were disclosed.",
+    "security_impact": "The disclosure of user identities and profile URLs can facilitate targeted attacks such as credential stuffing, phishing, or further enumeration of site resources. While the impact is limited to information disclosure, it increases the attack surface for malicious actors.",
+    "recommendations": [
+      "Restrict access to the /wp-json/wp/v2/users endpoint by requiring authentication or by disabling the endpoint entirely if not needed.",
+      "Implement role‑based access controls to limit the amount of user data returned to unauthenticated requests.",
+      "Consider using a plugin or custom code to hide or obfuscate user slugs and profile URLs from public API responses.",
+      "Regularly audit the REST API to ensure no unintended endpoints expose sensitive data.",
+      "Apply the principle of least privilege to all API endpoints, ensuring only necessary data is exposed to unauthenticated users."
+    ],
+    "limitations": [
+      "Only the /wp-json/wp/v2/users endpoint was tested; other REST API endpoints may also be exposed.",
+      "The analysis does not cover whether other authentication mechanisms or plugins are in place that could mitigate the exposure.",
+      "No assessment of the overall security posture of the site beyond this single endpoint was performed."
+    ]
+  },
+  "started_at": "2026-12-24T06:55:13.937293Z",
+  "completed_at": "2026-12-24T06:55:26.153284Z",
+  "duration_seconds": 12.215991,
+  "errors": []
+}

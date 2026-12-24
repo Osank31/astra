@@ -15,11 +15,35 @@ from src.tools.rest_api import (
 TARGET_URL = "http://localhost:8080"
 
 
+@pytest.mark.parametrize("denial", [401, 403])
+def test_wordpress_denial_inside_http_success(denial):
+    body = {
+        "code": "rest_forbidden",
+        "message": "Authentication is required.",
+        "data": {"status": denial},
+    }
+    with respx.mock(assert_all_mocked=True) as router, closing(HTTPClient()) as client:
+        router.get(TARGET_URL + "/wp-json/wp/v2/users").respond(
+            200, json=body, headers={"Content-Type": "text/html; charset=UTF-8"}
+        )
+        result = check_rest_api_exposure(TARGET_URL, client)
+    assert result.status == "not_exposed"
+    assert result.status_code == 200
+    assert result.users == []
+    assert result.error is None
+    assert any(
+        "rest_forbidden" in item and str(denial) in item for item in result.evidence
+    )
+
+
 @pytest.mark.parametrize(
     "payload,status,slugs",
     [
         ([], "not_exposed", []),
         ({"error": "mock"}, "inconclusive", []),
+        ({"code": "rest_forbidden", "data": None}, "inconclusive", []),
+        ({"code": "rest_forbidden", "data": {"status": 500}}, "inconclusive", []),
+        ({"code": "other", "data": {"status": 401}}, "inconclusive", []),
         ([{"id": True, "slug": "mock-invalid"}], "inconclusive", []),
         (
             [

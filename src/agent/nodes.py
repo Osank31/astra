@@ -83,6 +83,8 @@ def enumeration_node(state: AgentState) -> dict:
 
 
 def _has_evidence(result: EnumerationResult) -> bool:
+    if result.has_response_json:
+        return True
     return bool(
         result.status != "error"
         and (result.users or result.evidence or result.status_code is not None)

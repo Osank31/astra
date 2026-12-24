@@ -1,0 +1,42 @@
+{
+  "target_url": "http://localhost:8080",
+  "enumeration_result": {
+    "target_url": "http://localhost:8080",
+    "technique": "rest_api",
+    "status": "not_exposed",
+    "status_code": 200,
+    "has_response_json": true,
+    "response_json": {
+      "code": "rest_forbidden",
+      "message": "Authentication is required.",
+      "data": {
+        "status": 401
+      }
+    },
+    "users": [],
+    "evidence": [
+      "HTTP 200 body contained WordPress rest_forbidden (status 401)",
+      "WordPress denied unauthenticated access to the users endpoint."
+    ],
+    "error": null
+  },
+  "ai_analysis": {
+    "summary": "The REST API request to the users endpoint returned an HTTP 200 status but the body contained a WordPress \"rest_forbidden\" error with an embedded 401 status, indicating that unauthenticated access is correctly denied and no user data was disclosed.",
+    "security_impact": "No sensitive information was exposed. The endpoint enforces authentication, preventing unauthorized disclosure of user data. The misleading HTTP 200 status does not pose a direct risk but could confuse clients.",
+    "recommendations": [
+      "Verify that all sensitive REST endpoints return an appropriate HTTP 401 or 403 status code instead of 200 when access is denied.",
+      "Ensure that authentication mechanisms (e.g., cookie, OAuth, application passwords) are properly configured and enforced for all REST routes.",
+      "Monitor for any future changes that might expose data or alter the status code handling.",
+      "Consider implementing rate limiting or logging for unauthorized access attempts to detect potential abuse."
+    ],
+    "limitations": [
+      "Only the /wp-json/wp/v2/users endpoint was tested; other REST routes may behave differently.",
+      "The test was performed with an unauthenticated request; authenticated behavior was not evaluated.",
+      "The environment may differ from production, so results might not generalize to all deployments."
+    ]
+  },
+  "started_at": "2026-12-24T07:03:43.745699Z",
+  "completed_at": "2026-12-24T07:03:56.006923Z",
+  "duration_seconds": 12.261224,
+  "errors": []
+}

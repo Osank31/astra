@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 
 from .user import DiscoveredUser
 
@@ -13,6 +13,9 @@ class EnumerationResult(BaseModel):
     technique: str = "rest_api"
     status: Literal["exposed", "not_exposed", "inconclusive", "error"]
     status_code: int | None = None
+    # Distinguish a JSON null body from missing or malformed JSON.
+    has_response_json: bool = False
+    response_json: JsonValue = None
     users: list[DiscoveredUser] = Field(default_factory=list)
     evidence: list[str] = Field(default_factory=list)
     error: str | None = None

@@ -41,4 +41,9 @@ def test_user_endpoint_response(client):
 
     assert response.status_code in {200, 401, 403}
     if response.status_code == 200:
-        assert isinstance(response.json(), list)
+        body = response.json()
+        if isinstance(body, dict):
+            assert body.get("code") == "rest_forbidden"
+            assert body["data"]["status"] in (401, 403)
+        else:
+            assert isinstance(body, list)

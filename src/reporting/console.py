@@ -1,5 +1,6 @@
 """Rich terminal output for completed Astra assessments."""
 
+import json
 import logging
 from collections.abc import Sequence
 
@@ -109,6 +110,12 @@ def display_report(report: FinalReport) -> None:
         console.print(line)
         _section("Evidence", result.evidence, "bold cyan")
         display_users(result.users)
+        if result.has_response_json:
+            console.print("Response JSON", style="bold cyan")
+            console.print(
+                Text(json.dumps(result.response_json, indent=2, ensure_ascii=False))
+            )
+            logger.info("Displayed JSON response")
         if result.error and result.error not in errors:
             errors.append(result.error)
 

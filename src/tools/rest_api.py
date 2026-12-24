@@ -11,6 +11,7 @@ from src.schemas.user import DiscoveredUser
 from src.services.http_client import HTTPClient
 
 USERS_PATH = "/wp-json/wp/v2/users"
+_NO_JSON = object()
 
 logger = logging.getLogger(__name__)
 
@@ -21,12 +22,18 @@ def validate_response(response: httpx.Response) -> bool:
         logger.warning("Unexpected HTTP status %d", response.status_code)
         return False
 
+    return _is_record_list(_decode_body(response))
+
+
+def _decode_body(response: httpx.Response) -> Any:
     try:
-        data = response.json()
+        return response.json()
     except ValueError:
         logger.warning("Response is not valid JSON")
-        return False
+        return _NO_JSON
 
+
+def _is_record_list(data: Any) -> bool:
     if not isinstance(data, list):
         logger.warning("Expected a JSON list")
         return False
@@ -142,8 +149,20 @@ def check_rest_api_exposure(
         # InvalidURL is not a subclass of HTTPError, so list both.
         return handle_http_error(target_url, error)
 
+    logger.info("REST API returned HTTP %d", response.status_code)
+    body = _decode_body(response)
+    result = _classify_response(target_url, response, body)
+    if body is not _NO_JSON:
+        result.response_json = body
+        result.has_response_json = True
+        logger.info("Captured JSON response for analysis and reporting")
+    return result
+
+
+def _classify_response(
+    target_url: str, response: httpx.Response, records: Any
+) -> EnumerationResult:
     status_code = response.status_code
-    logger.info("REST API returned HTTP %d", status_code)
 
     if status_code != 200:
         if status_code >= 500:
@@ -163,7 +182,23 @@ def check_rest_api_exposure(
             evidence=[f"Endpoint returned HTTP {status_code}"],
         )
 
-    if not validate_response(response):
+    # Some WordPress installations return an authorization error inside HTTP 200.
+    if isinstance(records, dict) and records.get("code") == "rest_forbidden":
+        details = records.get("data")
+        denial = details.get("status") if isinstance(details, dict) else None
+        if denial in (401, 403):
+            logger.info("WordPress denied access (HTTP 200, rest_forbidden %d)", denial)
+            return build_result(
+                target_url=target_url,
+                status="not_exposed",
+                status_code=status_code,
+                evidence=[
+                    f"HTTP 200 body contained WordPress rest_forbidden (status {denial})",
+                    "WordPress denied unauthenticated access to the users endpoint.",
+                ],
+            )
+
+    if not _is_record_list(records):
         return build_result(
             target_url=target_url,
             status="inconclusive",
@@ -171,7 +206,6 @@ def check_rest_api_exposure(
             evidence=["Unexpected response format"],
         )
 
-    records = response.json()
     logger.info("Decoded %d records", len(records))
 
     if not records:
