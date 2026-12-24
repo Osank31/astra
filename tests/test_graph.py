@@ -50,8 +50,8 @@ def test_response_reaches_model_and_reports(monkeypatch, tmp_path, capsys, code,
     model.invoke.assert_called_once()
     prompt = json.loads(model.invoke.call_args.args[0][1].content)
     saved = json.loads(save_report(report, tmp_path).read_text(encoding="utf-8"))
-    assert report.sample_result == {"sample_info": "Sample data based on enumeration result"}
-    assert saved["sample_result"] == report.sample_result
+    assert report.simple_passwords == {"sample_info": "Sample data based on enumeration result"}
+    assert saved["simple_passwords"] == report.simple_passwords
     for data in (prompt, saved["enumeration_result"]):
         assert data["status_code"] == code
         assert data["has_response_json"] is True

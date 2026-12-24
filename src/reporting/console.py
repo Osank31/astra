@@ -120,9 +120,9 @@ def display_report(report: FinalReport) -> None:
             errors.append(result.error)
 
     logger.info("Displayed enumeration outcome")
-    if report.sample_result is not None:
-        console.print("Sample result", style="bold cyan")
-        console.print(Text(json.dumps(report.sample_result, indent=2, ensure_ascii=False)))
+    if report.simple_passwords is not None:
+        console.print("Simple passwords", style="bold cyan")
+        console.print(Text(json.dumps(report.simple_passwords, indent=2, ensure_ascii=False)))
     display_ai_analysis(report.ai_analysis)
     display_errors(errors, report.ai_analysis.limitations if report.ai_analysis else ())
     console.print(

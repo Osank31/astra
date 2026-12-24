@@ -125,27 +125,12 @@ def analysis_node(state: AgentState) -> dict:
     return {"ai_analysis": analysis, "errors": []}
 
 def sample_node(state: AgentState) -> dict:
-    # result = state.get("enumeration_result")
-    # if result is None or not _has_evidence(result):
-    #     logger.warning("Skipped sample: insufficient evidence")
-    #     return {"sample_result": None, "errors": ["Insufficient evidence for sampling"]}
-    # try:
-    #     # Placeholder for sampling logic
-    #     sample_data = {"sample_info": "Sample data based on enumeration result"}
-    #     logger.info("Sampled data successfully")
-    # except Exception as exc:
-    #     logger.error("Sampling failed (%s)", type(exc).__name__)
-    #     return {
-    #         "sample_result": None,
-    #         "errors": [f"Sampling failed ({type(exc).__name__})"],
-    #     }
-    # return {"sample_result": sample_data}
     
     result = state.get("enumeration_result")
     
     if not result or not _has_evidence(result):
         logger.warning("Skipped sample: insufficient evidence")
-        return {"sample_result": None, "errors": ["Insufficient evidence for sampling"]}
+        return {"simple_passwords": None, "errors": ["Insufficient evidence for sampling"]}
     
     users=result.users
     
@@ -154,11 +139,11 @@ def sample_node(state: AgentState) -> dict:
     try:
         affected_usernames=brute_force_login("http://localhost:8080", usernames)
         
-        return {"sample_result": {"affected_usernames": affected_usernames}}
+        return {"simple_passwords": {"affected_usernames": affected_usernames}}
     except Exception as exc:
         logger.error("Brute force login failed (%s)", type(exc).__name__)
         return {
-            "sample_result": None,
+            "simple_passwords": None,
             "errors": [f"Brute force login failed ({type(exc).__name__})"],
         }
 
@@ -170,7 +155,7 @@ def finalize_node(state: AgentState) -> dict:
         target_url=state["target_url"],
         enumeration_result=state.get("enumeration_result"),
         ai_analysis=state.get("ai_analysis"),
-        sample_result=state.get("sample_result"),
+        simple_passwords=state.get("simple_passwords"),
         started_at=started,
         completed_at=completed,
         duration_seconds=max(0.0, (completed - started).total_seconds()),

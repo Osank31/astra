@@ -36,7 +36,7 @@ class FinalReport(BaseModel):
     target_url: str
     enumeration_result: EnumerationResult | None = None
     ai_analysis: AIAnalysis | None = None
-    sample_result: dict[str, JsonValue] | None = None
+    simple_passwords: dict[str, JsonValue] | None = None
     started_at: datetime
     completed_at: datetime
     duration_seconds: float

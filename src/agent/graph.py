@@ -49,7 +49,7 @@ def run_agent(target_url: str) -> FinalReport:
         "target_validated": False,
         "enumeration_result": None,
         "ai_analysis": None,
-        "sample_result": None,
+        "simple_passwords": None,
         "final_report": None,
         "errors": [],
         "started_at": datetime.now(UTC),

@@ -1,0 +1,120 @@
+{
+  "target_url": "http://localhost:8080",
+  "enumeration_result": {
+    "target_url": "http://localhost:8080",
+    "technique": "rest_api",
+    "status": "exposed",
+    "status_code": 200,
+    "has_response_json": true,
+    "response_json": [
+      {
+        "id": 1,
+        "name": "labadmin",
+        "url": "http://localhost:8080",
+        "description": "",
+        "link": "http://localhost:8080/author/labadmin/",
+        "slug": "labadmin",
+        "avatar_urls": {
+          "24": "https://secure.gravatar.com/avatar/a5f52d14c3fc8186621560096e5d59e6244a40efd78c497223a37d64a98103e3?s=24&d=mm&r=g",
+          "48": "https://secure.gravatar.com/avatar/a5f52d14c3fc8186621560096e5d59e6244a40efd78c497223a37d64a98103e3?s=48&d=mm&r=g",
+          "96": "https://secure.gravatar.com/avatar/a5f52d14c3fc8186621560096e5d59e6244a40efd78c497223a37d64a98103e3?s=96&d=mm&r=g"
+        },
+        "meta": [],
+        "_links": {
+          "self": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users/1",
+              "targetHints": {
+                "allow": [
+                  "GET"
+                ]
+              }
+            }
+          ],
+          "collection": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users"
+            }
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "name": "rahul",
+        "url": "",
+        "description": "",
+        "link": "http://localhost:8080/author/rahul/",
+        "slug": "rahul",
+        "avatar_urls": {
+          "24": "https://secure.gravatar.com/avatar/66b842cbc490be154ddf333578010c653071ba4d32cc59424e87ca3477b571c2?s=24&d=mm&r=g",
+          "48": "https://secure.gravatar.com/avatar/66b842cbc490be154ddf333578010c653071ba4d32cc59424e87ca3477b571c2?s=48&d=mm&r=g",
+          "96": "https://secure.gravatar.com/avatar/66b842cbc490be154ddf333578010c653071ba4d32cc59424e87ca3477b571c2?s=96&d=mm&r=g"
+        },
+        "meta": [],
+        "_links": {
+          "self": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users/2",
+              "targetHints": {
+                "allow": [
+                  "GET"
+                ]
+              }
+            }
+          ],
+          "collection": [
+            {
+              "href": "http://localhost:8080/wp-json/wp/v2/users"
+            }
+          ]
+        }
+      }
+    ],
+    "users": [
+      {
+        "user_id": 1,
+        "slug": "labadmin",
+        "display_name": "labadmin",
+        "profile_url": "http://localhost:8080/author/labadmin/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      },
+      {
+        "user_id": 2,
+        "slug": "rahul",
+        "display_name": "rahul",
+        "profile_url": "http://localhost:8080/author/rahul/",
+        "evidence_url": "http://localhost:8080/wp-json/wp/v2/users"
+      }
+    ],
+    "evidence": [
+      "Response contains 2 JSON objects",
+      "Unauthenticated request disclosed 2 users"
+    ],
+    "error": null
+  },
+  "ai_analysis": {
+    "summary": "The REST API endpoint \"http://localhost:8080/wp-json/wp/v2/users\" returned a JSON array containing two user objects (IDs 1 and 2) without requiring authentication. The response includes usernames, profile URLs, avatar URLs, and links to the users and collection. The evidence confirms that unauthenticated requests can enumerate site users, exposing personal identifiers and profile links.",
+    "security_impact": "Unauthenticated disclosure of user identities can facilitate targeted phishing, credential stuffing, or further enumeration of site resources. The lack of authentication on the users endpoint represents a privacy and security risk, especially if additional sensitive fields were exposed. The impact is significant for the disclosed users but limited to the data returned by this endpoint.",
+    "recommendations": [
+      "Restrict the \"wp/v2/users\" endpoint to authenticated requests or remove it entirely if not needed.",
+      "Implement role‑based access control to limit the fields returned to unauthenticated callers.",
+      "Use the \"_fields\" query parameter to expose only non‑sensitive data if the endpoint must remain public.",
+      "Apply rate limiting or CAPTCHA to mitigate automated enumeration attempts.",
+      "Audit other REST API endpoints for similar unauthenticated data exposure.",
+      "Consider disabling the REST API or adding a plugin that blocks user enumeration.",
+      "Ensure that user passwords and other sensitive data are not included in the response.",
+      "Update WordPress and plugins to the latest secure versions."
+    ],
+    "limitations": []
+  },
+  "simple_passwords": {
+    "affected_usernames": [
+      "labadmin",
+      "rahul"
+    ]
+  },
+  "started_at": "2026-12-24T12:16:43.790738Z",
+  "completed_at": "2026-12-24T12:17:14.815170Z",
+  "duration_seconds": 31.024432,
+  "errors": []
+}
